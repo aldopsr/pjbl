@@ -7,11 +7,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Notification;
+
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Cart;
 use App\Models\User;
+use App\Models\Product;
+use App\Models\VariantSize;
+use App\Models\DefaultProductSize;
+
 use App\Services\RajaOngkirService; 
 use App\Services\WhatsAppService;
 use App\Notifications\NewOrderNotification;
@@ -25,7 +30,6 @@ class CheckoutController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Validasi Profil Dasar (Hanya No HP)
         if (empty($user->no_hp)) {
             return redirect()->route('profil')
                 ->with('error', 'Silakan lengkapi nomor HP Anda terlebih dahulu di menu Profil sebelum checkout.');
@@ -33,22 +37,18 @@ class CheckoutController extends Controller
 
         $isReseller = ($user->role == 'reseller');
         
-        // 2. Ambil Cart dari Database (DENGAN VARIAN & SIZE)
-        // ==================================================
         $cartItems = Cart::with([
                 'product',
-                'variantSize.productVariant', // Load Data Warna
-                'variantSize.size'            // Load Data Ukuran
+                'variantSize.productVariant',
+                'variantSize.size',
             ])
             ->where('user_id', $user->id)
             ->get();
-        // ==================================================
 
         if ($cartItems->isEmpty()) {
             return redirect()->route('katalog')->with('error', 'Keranjang belanja Anda kosong.');
         }
 
-        // 3. Hitung Total Harga & Berat
         $total = 0;
         $totalWeight = 0;
 
@@ -58,18 +58,14 @@ class CheckoutController extends Controller
             $price = $isReseller ? $item->product->harga_reseller : $item->product->harga_normal;
             $total += $price * $item->quantity;
             
-            // Asumsi berat 200g per item jika tidak ada data berat di DB Product
             $itemWeight = $item->product->berat ?? 200; 
             $totalWeight += $item->quantity * $itemWeight;
         }
 
-        // Minimal berat 1 gram agar API tidak error
         if ($totalWeight < 1) $totalWeight = 1;
 
-        // Admin Fee
         $adminFee = 2000;
 
-        // 4. Ambil Data Provinsi (Untuk Dropdown di View)
         $provinces = [];
         try {
             $provinces = $rajaOngkir->getProvinces();
@@ -77,27 +73,42 @@ class CheckoutController extends Controller
             \Log::error("Checkout - Gagal ambil provinsi: " . $e->getMessage());
         }
 
-        // Kirim ke View
-        return view('checkout.index', compact('cartItems', 'total', 'totalWeight', 'isReseller', 'adminFee', 'provinces', 'user'));
+        return view('checkout.index', compact(
+            'cartItems', 'total', 'totalWeight', 'isReseller', 'adminFee', 'provinces', 'user'
+        ));
     }
 
     /**
-     * Memproses Checkout (Simpan Order)
+     * Helper: cari baris stok dari variant_sizes atau default_product_sizes
+     */
+    private function findStockRow($rowId)
+    {
+        if (empty($rowId)) return null;
+
+        $variantSize = VariantSize::with(['size', 'productVariant.sizes'])->find($rowId);
+        if ($variantSize) return $variantSize;
+
+        $defaultSize = DefaultProductSize::with(['size'])->find($rowId);
+        if ($defaultSize) return $defaultSize;
+
+        return null;
+    }
+
+    /**
+     * Memproses Checkout
      */
     public function storeFullCheckout(Request $request, RajaOngkirService $rajaOngkir, WhatsAppService $whatsapp)
     {
         $user = Auth::user();
         $isReseller = ($user->role == 'reseller');
 
-        // 1. Validasi Input
         $request->validate([
-            'kurir' => 'required|string|in:jne,pos,tiki',
-            'destination' => 'required', // ID Kota tujuan (Ongkir)
-            'bukti_transfer' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'ongkir_value' => 'required|numeric|min:0',
+            'kurir'                 => 'required|string|in:jne,pos,tiki',
+            'destination'           => 'required',
+            'bukti_transfer'        => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'ongkir_value'          => 'required|numeric|min:0',
             'layanan_selected_name' => 'required|string',
-            
-            // Field optional (diisi jika alamat baru/ubah alamat)
+
             'detail_alamat' => 'nullable|string',
             'province_id'   => 'nullable',
             'city_id'       => 'nullable',
@@ -105,40 +116,33 @@ class CheckoutController extends Controller
             'kota_name'     => 'nullable|string',
         ]);
 
-        // --- LOGIKA ALAMAT & USER UPDATE ---
+        // --- LOGIKA ALAMAT ---
         $alamatFinal = $user->alamat;
-        $cityIdFinal = $request->destination; // Default ambil dari pilihan ongkir saat ini
+        $cityIdFinal = $request->destination;
 
-        // Cek apakah User mengisi form alamat baru?
-        // Indikasinya: field 'detail_alamat' dikirim dari frontend
         if ($request->detail_alamat && $request->province_id && $request->city_id) {
-            
-            // 1. Buat String Alamat Lengkap
             $alamatBaru = $request->detail_alamat . ", " . $request->kota_name . ", " . $request->provinsi_name;
-            
-            // 2. Set variabel untuk disimpan di Order
             $alamatFinal = $alamatBaru;
             $cityIdFinal = $request->city_id;
 
-            // 3. UPDATE USER DATABASE (PENTING!)
-            // Simpan alamat teks, province_id, dan city_id agar besok otomatis terisi
             $user->update([
                 'alamat'      => $alamatBaru,
                 'province_id' => $request->province_id,
                 'city_id'     => $request->city_id
             ]);
-        
         } elseif (empty($alamatFinal)) {
-            // Jika di DB kosong TAPI user tidak isi form -> Error
             return response()->json(['message' => 'Mohon lengkapi alamat pengiriman.'], 400);
         }
-        // --- END LOGIKA ALAMAT ---
+        // --- END ALAMAT ---
 
         try {
-            $result = DB::transaction(function () use ($request, $user, $isReseller, $whatsapp, $alamatFinal, $cityIdFinal) {
+            $order = DB::transaction(function () use ($request, $user, $isReseller, $whatsapp, $alamatFinal, $cityIdFinal) {
                 
-                // 2. Cek Keranjang
-                $cartItems = Cart::with('product')
+                $cartItems = Cart::with([
+                        'product',
+                        'variantSize.productVariant',
+                        'variantSize.size',
+                    ])
                     ->where('user_id', $user->id)
                     ->get();
 
@@ -146,22 +150,48 @@ class CheckoutController extends Controller
                     throw new \Exception('Keranjang belanja kosong.');
                 }
 
-                // 3. Hitung Ulang Total & Cek Stok
+                // ===============================
+                // 3. Hitung total & cek stok
+                // ===============================
                 $totalProduk = 0;
 
                 foreach ($cartItems as $cartItem) {
                     $product = $cartItem->product;
-                    
-                    if (!$product) throw new \Exception('Produk tidak ditemukan.');
+                    if (!$product) {
+                        throw new \Exception('Produk tidak ditemukan.');
+                    }
 
-                    // Cek Stok
-                    if ($product->stok < $cartItem->quantity) {
-                        throw new \Exception("Stok '{$product->nama_produk}' habis.");
+                    $labelProduk   = $product->nama;
+                    $stokTersedia  = null;
+                    $stockRow      = $this->findStockRow($cartItem->variant_size_id);
+
+                    if ($stockRow) {
+                        $stokTersedia = $stockRow->stok;
+
+                        // Build label (warna/size) untuk error message
+                        if ($cartItem->variantSize) {
+                            $parts = [];
+                            if ($cartItem->variantSize->productVariant && $cartItem->variantSize->productVariant->warna) {
+                                $parts[] = 'Warna: ' . $cartItem->variantSize->productVariant->warna;
+                            }
+                            if ($cartItem->variantSize->size && $cartItem->variantSize->size->name) {
+                                $parts[] = 'Size: ' . $cartItem->variantSize->size->name;
+                            }
+                            if (!empty($parts)) {
+                                $labelProduk .= ' (' . implode(', ', $parts) . ')';
+                            }
+                        }
+                    } else {
+                        // fallback, jika baris stok tidak ditemukan
+                        $stokTersedia = $product->stok;
+                    }
+
+                    if ($stokTersedia < $cartItem->quantity) {
+                        throw new \Exception("Stok '{$labelProduk}' tidak mencukupi. Tersedia: {$stokTersedia}, diminta: {$cartItem->quantity}");
                     }
 
                     $hargaSatuan = $isReseller ? $product->harga_reseller : $product->harga_normal;
 
-                    // Cek Syarat Reseller
                     if ($isReseller && $cartItem->quantity < 5) {
                         throw new \Exception("Reseller wajib beli minimal 5 item per produk.");
                     }
@@ -169,104 +199,120 @@ class CheckoutController extends Controller
                     $totalProduk += ($hargaSatuan * $cartItem->quantity);
                 }
 
-                // 4. Kalkulasi Akhir
                 $biayaLayanan = 2000; 
-                $ongkir = $request->ongkir_value;
-                $totalBayar = $totalProduk + $ongkir + $biayaLayanan;
+                $ongkir       = $request->ongkir_value;
+                $totalBayar   = $totalProduk + $ongkir + $biayaLayanan;
 
-                // 5. Upload Bukti
+                // Upload bukti
                 $buktiPath = null;
                 if ($request->hasFile('bukti_transfer')) {
                     $buktiPath = $request->file('bukti_transfer')->store('payments', 'public');
                 }
 
-                // 6. Simpan Order
+                // Simpan Order
                 $order = Order::create([
-                    'user_id' => $user->id,
-                    'nama_penerima' => $user->nama,
-                    'no_hp' => $user->no_hp,
-                    'alamat_pengiriman' => $alamatFinal, // Alamat Teks Lengkap
-                    'kota_tujuan' => $cityIdFinal,       // ID Kota (penting untuk history ongkir)
-                    'tanggal_pesan' => now(),
-                    'total' => $totalProduk,
-                    'ongkir' => $ongkir,
-                    'biaya_layanan' => $biayaLayanan,
-                    'total_harga' => $totalBayar,
-                    'status' => 'menunggu_verifikasi',
-                    'kurir' => $request->kurir,
-                    'layanan_kurir' => $request->layanan_selected_name,
-                    'metode_pembayaran' => 'transfer',
+                    'user_id'          => $user->id,
+                    'nama_penerima'    => $user->nama,
+                    'no_hp'            => $user->no_hp,
+                    'alamat_pengiriman'=> $alamatFinal,
+                    'kota_tujuan'      => $cityIdFinal,
+                    'tanggal_pesan'    => now(),
+                    'total'            => $totalProduk,
+                    'ongkir'           => $ongkir,
+                    'biaya_layanan'    => $biayaLayanan,
+                    'total_harga'      => $totalBayar,
+                    'status'           => 'menunggu_verifikasi',
+                    'kurir'            => $request->kurir,
+                    'layanan_kurir'    => $request->layanan_selected_name,
+                    'metode_pembayaran'=> 'transfer',
                     'bukti_pembayaran' => $buktiPath,
                 ]);
 
-                // 7. Simpan Order Items & Kurangi Stok
-                // 7. Simpan Order Items & Kurangi Stok
+                // ===============================
+                // 7. Simpan OrderItem & Kurangi stok
+                // ===============================
                 foreach ($cartItems as $cartItem) {
-                    $product = $cartItem->product;
+                    $product     = $cartItem->product;
                     $hargaSatuan = $isReseller ? $product->harga_reseller : $product->harga_normal;
 
-                    // --- LOGIKA MENGAMBIL DETAIL VARIAN ---
+                    // Build deskripsi_varian (Warna, Size)
                     $varianString = null;
-                    
-                    // Cek apakah item keranjang punya relasi variantSize
                     if ($cartItem->variantSize) {
                         $parts = [];
-                        
-                        // Ambil Warna
                         if ($cartItem->variantSize->productVariant && $cartItem->variantSize->productVariant->warna) {
                             $parts[] = "Warna: " . $cartItem->variantSize->productVariant->warna;
                         }
-                        
-                        // Ambil Size
                         if ($cartItem->variantSize->size && $cartItem->variantSize->size->name) {
                             $parts[] = "Size: " . $cartItem->variantSize->size->name;
                         }
-                        
-                        // Gabungkan jadi string (Contoh: "Warna: Merah, Size: L")
                         if (!empty($parts)) {
                             $varianString = implode(', ', $parts);
                         }
                     }
-                    // -------------------------------------
 
                     OrderItem::create([
-                        'order_id'       => $order->id,
-                        'product_id'     => $cartItem->product_id,
-                        'deskripsi_varian' => $varianString, // <--- SIMPAN DI SINI
-                        'jumlah'         => $cartItem->quantity,
-                        'harga_satuan'   => $hargaSatuan,
-                        'subtotal'       => $hargaSatuan * $cartItem->quantity,
+                        'order_id'         => $order->id,
+                        'product_id'       => $cartItem->product_id,
+                        'variant_size_id'  => $cartItem->variant_size_id,
+                        'deskripsi_varian' => $varianString,
+                        'jumlah'           => $cartItem->quantity,
+                        'harga_satuan'     => $hargaSatuan,
+                        'subtotal'         => $hargaSatuan * $cartItem->quantity,
                     ]);
 
-                    // Kurangi Stok
-                    $product->decrement('stok', $cartItem->quantity);
-                    
-                    // Opsional: Jika Anda ingin mengurangi stok spesifik per varian juga
-                    if ($cartItem->variantSize) {
-                        $cartItem->variantSize->decrement('stok', $cartItem->quantity);
+                    // ====== KURANGI STOK REAL ======
+                    $stockRow = $this->findStockRow($cartItem->variant_size_id);
+
+                    if ($stockRow instanceof VariantSize) {
+                        // 1) kurangi stok di variant_sizes
+                        $stockRow->stok = max(0, $stockRow->stok - $cartItem->quantity);
+                        $stockRow->save();
+
+                        // 2) update stok varian warna
+                        $variant = $stockRow->productVariant;
+                        if ($variant) {
+                            $variant->stok = $variant->sizes()->sum('stok');
+                            $variant->save();
+                        }
+
+                        // 3) update stok produk total dari semua varian
+                        $totalStokProduk = $product->variants()->sum('stok');
+                        $product->stok   = $totalStokProduk;
+                        $product->save();
+
+                    } elseif ($stockRow instanceof DefaultProductSize) {
+                        // 1) kurangi stok di default_product_sizes
+                        $stockRow->stok = max(0, $stockRow->stok - $cartItem->quantity);
+                        $stockRow->save();
+
+                        // 2) update stok produk total dari default sizes
+                        $totalStokProduk = $product->defaultSizes()->sum('stok');
+                        $product->stok   = $totalStokProduk;
+                        $product->save();
+                    } else {
+                        // fallback: hanya kurangi stok global kalau baris stok tidak ditemukan
+                        $product->stok = max(0, $product->stok - $cartItem->quantity);
+                        $product->save();
                     }
                 }
 
-                // 8. Simpan Payment
+                // Payment
                 if ($buktiPath) {
                     Payment::create([
-                        'order_id' => $order->id,
-                        'bukti_transfer' => $buktiPath,
+                        'order_id'          => $order->id,
+                        'bukti_transfer'    => $buktiPath,
                         'status_verifikasi' => 'menunggu_verifikasi',
                         'metode_pembayaran' => 'transfer',
-                        'jumlah_bayar' => $totalBayar
+                        'jumlah_bayar'      => $totalBayar,
                     ]);
                 }
 
-                // 9. Hapus Keranjang
+                // Hapus keranjang
                 Cart::where('user_id', $user->id)->delete();
                 session(['cart_count' => 0]);
 
                 return $order;
             });
-
-            // --- NOTIFIKASI ---
-            $order = $result;
 
             // Notif DB
             try {
@@ -291,7 +337,7 @@ class CheckoutController extends Controller
             }
 
             return response()->json([
-                'message' => '✅ Pesanan berhasil dibuat!',
+                'message'  => '✅ Pesanan berhasil dibuat!',
                 'order_id' => $order->id
             ], 200);
 
