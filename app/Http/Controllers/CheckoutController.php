@@ -324,17 +324,29 @@ class CheckoutController extends Controller
 
             // Notif WA
             try {
-                if ($whatsapp && isset($order->bukti_pembayaran)) {
-                    $buktiUrl = asset('storage/' . $order->bukti_pembayaran);
-                    $msg = "💸 *Pesanan Baru #{$order->id}*\n" .
-                           "👤 {$user->nama}\n" .
-                           "💰 Total: Rp " . number_format($order->total_harga, 0, ',', '.') . "\n" .
-                           "Login admin untuk cek detail.";
-                    $whatsapp->sendToAdmin($msg, $buktiUrl);
-                }
-            } catch (\Exception $e) {
-                \Log::error('Notif WA Gagal: ' . $e->getMessage());
-            }
+    $pesan = "🧾 *Pesanan Berhasil Dibuat!* \n"
+        ."📦 Nomor Pesanan: *#{$order->id}*\n"
+        ."👤 Atas nama: {$user->nama}\n"
+        ."📅 Tanggal: ".now()->format('d M Y H:i')."\n"
+        ."💰 Total Bayar: Rp ".number_format($order->total_harga, 0, ',', '.')."\n\n"
+        ."🛍 *Rincian Pesanan:*\n";
+
+    foreach ($order->orderItems as $item) {
+        $pesan .= "- {$item->product->nama} ({$item->jumlah}x)\n";
+
+        if ($item->deskripsi_varian) {
+            $pesan .= "  ▸ {$item->deskripsi_varian}\n";
+        }
+    }
+
+    $pesan .= "\n📨 Kami akan segera memverifikasi pembayaran Anda.";
+
+    $whatsapp->sendToUser($user->no_hp, $pesan);
+
+} catch (\Exception $e) {
+    \Log::error('WA Customer Error: '.$e->getMessage());
+}
+
 
             return response()->json([
                 'message'  => '✅ Pesanan berhasil dibuat!',

@@ -28,24 +28,40 @@ class WhatsAppService
      * Fungsi umum untuk kirim pesan WA (Fonnte / Wablas kompatibel)
      */
     private function sendMessage(string $target, string $message, string $imageUrl = null)
-    {
-        $payload = [
-            'target'  => $target,
-            'message' => $message,
-        ];
+{
+    $target = $this->normalizePhone($target);
 
-        if ($imageUrl) {
-            $payload['url'] = $imageUrl; // kirim juga gambar bukti transfer
-        }
+    $payload = [
+        'target'  => $target,
+        'message' => $message,
+    ];
 
-        $response = Http::withHeaders([
-            'Authorization' => env('WA_API_KEY'),
-        ])->post(env('WA_API_URL'), $payload);
-
-        if ($response->failed()) {
-            throw new \Exception('Gagal kirim pesan WA: ' . $response->body());
-        }
-
-        return $response->json();
+    if ($imageUrl) {
+        $payload['url'] = $imageUrl;
     }
+
+    $response = Http::withHeaders([
+        'Authorization' => env('WA_API_KEY'),
+    ])->post(env('WA_API_URL'), $payload);
+
+    if ($response->failed()) {
+        throw new \Exception('Gagal kirim pesan WA: ' . $response->body());
+    }
+
+    return $response->json();
+}
+
+
+    private function normalizePhone($phone)
+{
+    // Hilangkan spasi, -, ()
+    $phone = preg_replace('/[^0-9]/', '', $phone);
+
+    if (substr($phone, 0, 1) === '0') {
+        return '62' . substr($phone, 1);
+    }
+
+    return $phone;
+}
+
 }

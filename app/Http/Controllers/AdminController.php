@@ -420,11 +420,37 @@ class AdminController extends Controller
     }        
 
     public function updateOrderStatus(Request $request, $id)
-    {
-        $order = Order::findOrFail($id);
-        $order->update(['status' => $request->status]);
-        return redirect()->route('admin.orders')->with('success', 'Status pesanan berhasil diperbarui.');
+{
+    $order = Order::with('user')->findOrFail($id);
+    $order->update(['status' => $request->status]);
+
+    // === KIRIM WA KE CUSTOMER ===
+    try {
+        $pesan = "🔔 *Status Pesanan Diperbarui*\n"
+            ."📦 Nomor Pesanan: *#{$order->id}*\n"
+            ."➡️ Status baru: *{$order->status}*\n\n";
+
+        if ($order->status == 'diproses') {
+            $pesan .= "⏳ Pesanan Anda sedang diproses.";
+        } 
+        elseif ($order->status == 'dikirim') {
+            $pesan .= "🚚 Pesanan Anda sedang dikirim.";
+        } 
+        elseif ($order->status == 'selesai') {
+            $pesan .= "🎉 Pesanan Anda telah selesai. Terima kasih sudah berbelanja!";
+        }
+
+        app(\App\Services\WhatsAppService::class)
+    ->sendToUser($order->user->no_hp, $pesan);
+
+
+    } catch (\Exception $e) {
+        \Log::error("WA Status Error: ".$e->getMessage());
     }
+
+    return redirect()->route('admin.orders')->with('success', 'Status pesanan berhasil diperbarui.');
+}
+
 
     // ---------------------------------------------------------
     // CRUD FAQ
