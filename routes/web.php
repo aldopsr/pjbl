@@ -185,10 +185,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
     Route::delete('/categories/{id}', [AdminController::class, 'destroyCategory'])->name('categories.delete');
 
-    // Pesanan
-    Route::get('/orders', [AdminController::class, 'manageOrders'])->name('orders');
-    Route::get('/orders/{id}', [AdminController::class, 'showOrder'])->name('orders.show');
-    Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.update');
+    // 🔥 PERBAIKAN: Ganti dari AdminController ke OrderController
+    Route::get('/orders', [OrderController::class, 'adminIndex'])->name('orders');
+    Route::get('/orders/{id}', [OrderController::class, 'adminShow'])->name('orders.show');
+    Route::put('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
 
     // FAQ
     Route::get('/faqs', [AdminController::class, 'manageFAQ'])->name('faq');

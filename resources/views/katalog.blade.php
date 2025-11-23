@@ -8,12 +8,6 @@
     <!-- Header Section -->
     <div class="relative overflow-hidden mb-12">
         <div class="max-w-6xl mx-auto px-6 text-center">
-            <div class="mb-6" data-aos="fade-up">
-                <img src="{{ asset('modelkatalog.png') }}" 
-                     alt="Dishine Collection Models" 
-                     class="w-full h-64 md:h-80 lg:h-96 object-cover rounded-2xl shadow-lg mx-auto">
-            </div>
-            
             <div data-aos="fade-up" data-aos-delay="100">
                 <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
                     Koleksi Eksklusif

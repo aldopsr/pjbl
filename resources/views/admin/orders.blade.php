@@ -20,14 +20,7 @@
     <div class="bg-white rounded-2xl shadow-md overflow-hidden">
         
         <!-- Form Filter dengan Gradient Header -->
-        <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-8 py-6">
-            <div class="flex items-center space-x-3 mb-4">
-                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
-                    <i data-lucide="filter" class="w-5 h-5 text-white"></i>
-                </div>
-                <h2 class="text-xl font-bold text-white">Filter Pesanan</h2>
-            </div>
-            
+        <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-6">            
             <form action="{{ route('admin.orders') }}" method="GET">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                     
@@ -87,7 +80,7 @@
         </div>
 
         <!-- Info Bar -->
-        <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-8 py-4 border-b border-gray-200">
+        <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-6 py-4 border-b border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-2 text-gray-700">
                     <i data-lucide="package" class="w-5 h-5 text-[#AE8B56]"></i>
@@ -107,25 +100,25 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             No. Pesanan
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Tanggal
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Pelanggan
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Items
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Total
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Status
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Aksi
                         </th>
                     </tr>
@@ -134,82 +127,96 @@
                     
                     @forelse ($orders as $order)
                         <tr class="hover:bg-gradient-to-r hover:from-[#F0E7DB] hover:to-transparent transition-all duration-150">
-                            <td class="px-8 py-5 whitespace-nowrap">
+                            <td class="px-4 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div class="bg-[#CC8650] bg-opacity-10 p-2 rounded-lg mr-3">
                                         <i data-lucide="file-text" class="w-4 h-4 text-[#CC8650]"></i>
                                     </div>
-                                    <span class="font-bold text-gray-900">ORD-{{ $order->id }}</span>
+                                    <div>
+                                        <span class="font-bold text-gray-900 block">ORD-{{ $order->id }}</span>
+                                        <span class="text-xs text-gray-500">{{ $order->no_resi ? 'Resi: ' . $order->no_resi : 'Belum ada resi' }}</span>
+                                    </div>
                                 </div>
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
+                            <td class="px-4 py-4 whitespace-nowrap">
                                 <div class="flex items-center text-sm text-gray-700">
                                     <i data-lucide="calendar-days" class="w-4 h-4 mr-2 text-[#AE8B56]"></i>
-                                    <span class="font-medium">{{ \Carbon\Carbon::parse($order->tanggal_pesan)->format('d M Y') }}</span>
+                                    <div>
+                                        <span class="font-medium block">{{ \Carbon\Carbon::parse($order->tanggal_pesan)->format('d M Y') }}</span>
+                                        <span class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($order->tanggal_pesan)->format('H:i') }}</span>
+                                    </div>
                                 </div>
-                                <span class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($order->tanggal_pesan)->format('H:i') }}</span>
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
+                            <td class="px-4 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div class="h-10 w-10 rounded-full flex items-center justify-center bg-gradient-to-br from-[#CC8650] to-[#D4BA98] text-white font-bold mr-3 shadow-sm">
                                         {{ substr($order->user->nama ?? 'U', 0, 1) }}
                                     </div>
                                     <div>
                                         <p class="text-sm font-semibold text-gray-900">{{ $order->user->nama ?? 'User Dihapus' }}</p>
-                                        <p class="text-xs text-gray-500">{{ $order->user->email ?? '-' }}</p>
+                                        <p class="text-xs text-gray-500 truncate max-w-[120px]">{{ $order->user->email ?? '-' }}</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap text-center">
-                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold bg-gradient-to-r from-[#D4BA98] to-[#D0B682] text-white shadow-sm">
-                                    <i data-lucide="package-2" class="w-4 h-4 mr-1"></i>
+                            <td class="px-4 py-4 whitespace-nowrap text-center">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#D4BA98] to-[#D0B682] text-white shadow-sm">
+                                    <i data-lucide="package-2" class="w-3 h-3 mr-1"></i>
                                     {{ $order->orderItems->sum('jumlah') }}
                                 </span>
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
-                                <span class="text-lg font-bold text-gray-900">
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <span class="text-base font-bold text-gray-900">
                                     Rp{{ number_format($order->total_harga, 0, ',', '.') }}
                                 </span>
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
+                            <td class="px-4 py-4 whitespace-nowrap">
                                 @if($order->status == 'selesai')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-800 border border-green-200">
                                         <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
                                         Selesai
                                     </span>
                                 @elseif($order->status == 'dibatalkan')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-800 border border-red-200">
                                         <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
                                         Dibatalkan
                                     </span>
                                 @elseif($order->status == 'dikirim')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
                                         <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
                                         Dikirim
                                     </span>
                                 @elseif($order->status == 'diproses')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
                                         <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>
                                         Diproses
                                     </span>
                                 @elseif($order->status == 'menunggu_verifikasi')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-orange-100 text-orange-800 border border-orange-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-800 border border-orange-200">
                                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>
                                         Menunggu Verifikasi
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-gray-100 text-gray-800 border border-gray-200">
+                                    <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-gray-100 text-gray-800 border border-gray-200">
                                         <span class="w-2 h-2 bg-gray-500 rounded-full mr-2"></span>
                                         {{ ucwords(str_replace('_', ' ', $order->status)) }}
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
-                                <a href="{{ route('admin.orders.show', $order->id) }}" 
-                                   class="inline-flex items-center px-4 py-2 bg-[#AE8B56] text-white text-sm font-semibold rounded-lg hover:bg-[#8B6F47] transition-all">
-                                    <i data-lucide="eye" class="w-4 h-4 mr-2"></i>
-                                    Detail
-                                </a>
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <div class="flex space-x-2">
+                                    <a href="{{ route('admin.orders.show', $order->id) }}" 
+                                       class="inline-flex items-center px-3 py-2 bg-[#AE8B56] text-white text-xs font-semibold rounded-lg hover:bg-[#8B6F47] transition-all">
+                                        <i data-lucide="eye" class="w-3 h-3 mr-1"></i>
+                                        Detail
+                                    </a>
+                                    @if($order->status == 'menunggu_verifikasi')
+                                        <button onclick="updateStatus({{ $order->id }}, 'diproses')" 
+                                                class="inline-flex items-center px-3 py-2 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700 transition-all">
+                                            <i data-lucide="check" class="w-3 h-3 mr-1"></i>
+                                            Verifikasi
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -244,13 +251,15 @@
 
         <!-- Footer Tabel (Pagination) -->
         @if($orders->hasPages())
-            <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-8 py-4 border-t border-gray-200">
-                <div class="flex items-center justify-between">
+            <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-6 py-4 border-t border-gray-200">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="text-sm text-gray-600">
-                        Menampilkan <span class="font-bold text-[#CC8650]">{{ $orders->firstItem() }}</span> - <span class="font-bold text-[#CC8650]">{{ $orders->lastItem() }}</span> dari <span class="font-bold text-[#CC8650]">{{ $orders->total() }}</span> pesanan
+                        Menampilkan <span class="font-bold text-[#CC8650]">{{ $orders->firstItem() }}</span> - 
+                        <span class="font-bold text-[#CC8650]">{{ $orders->lastItem() }}</span> dari 
+                        <span class="font-bold text-[#CC8650]">{{ $orders->total() }}</span> pesanan
                     </div>
-                    <div>
-                        {{ $orders->links() }}
+                    <div class="flex items-center space-x-2">
+                        {{ $orders->links('vendor.pagination.tailwind-custom') }}
                     </div>
                 </div>
             </div>
@@ -258,10 +267,89 @@
 
     </div>
 
-    <!-- Script untuk inisialisasi Lucide Icons -->
+    <!-- Script untuk inisialisasi Lucide Icons dan fungsi lainnya -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             lucide.createIcons();
         });
+
+        // Fungsi untuk update status pesanan
+        async function updateStatus(orderId, newStatus) {
+            if (!confirm('Apakah Anda yakin ingin mengubah status pesanan ini?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Status pesanan berhasil diupdate!');
+                    location.reload();
+                } else {
+                    alert(result.message || 'Gagal mengupdate status pesanan');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat mengupdate status pesanan');
+            }
+        }
     </script>
+
+    <style>
+        /* Custom styling untuk pagination */
+        .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .page-item {
+            margin: 0 2px;
+        }
+        
+        .page-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: white;
+            color: #6b7280;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .page-link:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        
+        .page-item.active .page-link {
+            background: linear-gradient(135deg, #CC8650, #D4BA98);
+            border-color: #CC8650;
+            color: white;
+        }
+        
+        .page-item.disabled .page-link {
+            background: #f9fafb;
+            color: #d1d5db;
+            cursor: not-allowed;
+        }
+    </style>
 @endsection

@@ -138,11 +138,9 @@
 
                                             <div class="flex items-center space-x-4 text-sm text-gray-600">
                                                 <div class="flex items-center space-x-1">
-                                                    <i data-lucide="hash" class="w-4 h-4"></i>
                                                     <span class="font-semibold">{{ $item->jumlah }}x</span>
                                                 </div>
                                                 <div class="flex items-center space-x-1">
-                                                    <span>@</span>
                                                     <span class="font-semibold text-[#CC8650]">Rp{{ number_format($item->harga_satuan, 0, ',', '.') }}</span>
                                                 </div>
                                             </div>

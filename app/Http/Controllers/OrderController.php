@@ -149,6 +149,38 @@ class OrderController extends Controller
     }
 
     /**
+     * Menampilkan detail pesanan untuk ADMIN
+     */
+    public function adminShow($id)
+    {
+        $order = Order::with(['user', 'orderItems.product', 'orderItems.variantSize.size', 'orderItems.variantSize.productVariant'])
+                    ->findOrFail($id);
+        
+        return view('admin.orders.show', compact('order'));
+    }
+
+    /**
+     * Update status pesanan untuk ADMIN
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $order = Order::findOrFail($id);
+        
+        $request->validate([
+            'status' => 'required|in:menunggu_verifikasi,diproses,dikirim,selesai,dibatalkan'
+        ]);
+
+        $order->update([
+            'status' => $request->status
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status pesanan berhasil diupdate'
+        ]);
+    }
+
+    /**
      * Upload bukti transfer
      * Setelah upload -> ubah status + kirim notifikasi WA ke admin
      */

@@ -4,14 +4,14 @@
 
 @section('content')
     <!-- Header Section -->
-    <div class="mb-8">
-        <div class="flex items-center space-x-4">
-            <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] p-4 rounded-2xl shadow-lg">
-                <i data-lucide="users" class="w-8 h-8 text-white"></i>
+    <div class="mb-6 lg:mb-8">
+        <div class="flex items-center space-x-3 lg:space-x-4">
+            <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] p-3 lg:p-4 rounded-2xl shadow-lg">
+                <i data-lucide="users" class="w-6 h-6 lg:w-8 lg:h-8 text-white"></i>
             </div>
             <div>
-                <h1 class="text-4xl font-bold text-gray-800">Manajemen Pengguna</h1>
-                <p class="text-gray-600 mt-1">Kelola data pengguna dan reseller toko Anda</p>
+                <h1 class="text-2xl lg:text-4xl font-bold text-gray-800">Manajemen Pengguna</h1>
+                <p class="text-sm lg:text-base text-gray-600 mt-1">Kelola data pengguna dan reseller</p>
             </div>
         </div>
     </div>
@@ -21,6 +21,12 @@
         
         <!-- Form Filter dengan Gradient Header -->
         <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-8 py-6">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                    <i data-lucide="filter" class="w-5 h-5 text-white"></i>
+                </div>
+                <h2 class="text-xl font-bold text-white">Filter & Pencarian</h2>
+            </div>
             
             <form action="{{ route('admin.users') }}" method="GET">
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
@@ -75,16 +81,16 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Pengguna
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider hidden md:table-cell">
                             Kontak
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider hidden lg:table-cell">
                             Alamat
                         </th>
-                        <th class="px-8 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <th class="px-4 lg:px-8 py-3 lg:py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
                             Role
                         </th>
                     </tr>
@@ -93,30 +99,37 @@
                     
                     @forelse ($users as $user)
                         <tr class="hover:bg-gradient-to-r hover:from-[#F0E7DB] hover:to-transparent transition-all duration-150">
-                            <td class="px-8 py-5">
+                            <td class="px-4 lg:px-8 py-4 lg:py-5">
                                 <div class="flex items-center">
-                                    <div class="h-12 w-12 rounded-full flex items-center justify-center bg-gradient-to-br from-[#CC8650] to-[#D4BA98] text-white font-bold text-lg mr-4 shadow-md">
+                                    <div class="h-10 w-10 lg:h-12 lg:w-12 rounded-full flex items-center justify-center bg-gradient-to-br from-[#CC8650] to-[#D4BA98] text-white font-bold text-base lg:text-lg mr-3 lg:mr-4 shadow-md flex-shrink-0">
                                         {{ substr($user->nama, 0, 1) }}
                                     </div>
-                                    <div>
-                                        <p class="text-base font-bold text-gray-900">{{ $user->nama }}</p>
-                                        <p class="text-sm text-gray-500">{{ $user->email }}</p>
+                                    <div class="min-w-0">
+                                        <p class="text-sm lg:text-base font-bold text-gray-900 truncate">{{ $user->nama }}</p>
+                                        <p class="text-xs lg:text-sm text-gray-500 truncate">{{ $user->email }}</p>
+                                        <!-- Mobile: Show contact info here -->
+                                        <div class="md:hidden mt-1 space-y-1">
+                                            <div class="flex items-center text-xs text-gray-600">
+                                                <i data-lucide="phone" class="w-3 h-3 mr-1 text-[#AE8B56]"></i>
+                                                <span>{{ $user->no_hp ?? '-' }}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-8 py-5">
+                            <td class="px-4 lg:px-8 py-4 lg:py-5 hidden md:table-cell">
                                 <div class="space-y-1">
-                                    <div class="flex items-center text-sm text-gray-700">
-                                        <i data-lucide="mail" class="w-4 h-4 mr-2 text-[#AE8B56]"></i>
-                                        <span class="font-medium">{{ $user->email }}</span>
+                                    <div class="flex items-center text-xs lg:text-sm text-gray-700">
+                                        <i data-lucide="mail" class="w-3 lg:w-4 h-3 lg:h-4 mr-2 text-[#AE8B56] flex-shrink-0"></i>
+                                        <span class="font-medium truncate">{{ $user->email }}</span>
                                     </div>
-                                    <div class="flex items-center text-sm text-gray-700">
-                                        <i data-lucide="phone" class="w-4 h-4 mr-2 text-[#AE8B56]"></i>
+                                    <div class="flex items-center text-xs lg:text-sm text-gray-700">
+                                        <i data-lucide="phone" class="w-3 lg:w-4 h-3 lg:h-4 mr-2 text-[#AE8B56] flex-shrink-0"></i>
                                         <span class="font-medium">{{ $user->no_hp ?? '-' }}</span>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-8 py-5">
+                            <td class="px-4 lg:px-8 py-4 lg:py-5 hidden lg:table-cell">
                                 @if($user->alamat)
                                     <div class="flex items-start max-w-xs">
                                         <i data-lucide="map-pin" class="w-4 h-4 mr-2 text-[#AE8B56] mt-0.5 flex-shrink-0"></i>
@@ -128,40 +141,40 @@
                                     <span class="text-sm text-gray-400 italic">Belum diisi</span>
                                 @endif
                             </td>
-                            <td class="px-8 py-5 whitespace-nowrap">
+                            <td class="px-4 lg:px-8 py-4 lg:py-5 whitespace-nowrap">
                                 @if($user->role == 'reseller')
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#D4BA98] to-[#D0B682] text-white shadow-sm">
-                                        <i data-lucide="store" class="w-3 h-3 mr-1.5"></i>
-                                        Reseller
+                                    <span class="inline-flex items-center px-2.5 lg:px-4 py-1.5 lg:py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#D4BA98] to-[#D0B682] text-white shadow-sm">
+                                        <i data-lucide="store" class="w-3 h-3 lg:mr-1.5"></i>
+                                        <span class="hidden lg:inline ml-1">Reseller</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-4 py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#AE8B56] to-[#CC8650] text-white shadow-sm">
-                                        <i data-lucide="user" class="w-3 h-3 mr-1.5"></i>
-                                        {{ ucfirst($user->role) }}
+                                    <span class="inline-flex items-center px-2.5 lg:px-4 py-1.5 lg:py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#AE8B56] to-[#CC8650] text-white shadow-sm">
+                                        <i data-lucide="user" class="w-3 h-3 lg:mr-1.5"></i>
+                                        <span class="hidden lg:inline ml-1">{{ ucfirst($user->role) }}</span>
                                     </span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center py-16">
-                                <div class="flex flex-col items-center">
+                            <td colspan="4" class="text-center py-12 lg:py-16">
+                                <div class="flex flex-col items-center px-4">
                                     @if(request()->has('search'))
-                                        <div class="bg-[#F0E7DB] p-6 rounded-full mb-4">
-                                            <i data-lucide="search-x" class="w-16 h-16 text-[#AE8B56]"></i>
+                                        <div class="bg-[#F0E7DB] p-4 lg:p-6 rounded-full mb-4">
+                                            <i data-lucide="search-x" class="w-12 lg:w-16 h-12 lg:h-16 text-[#AE8B56]"></i>
                                         </div>
-                                        <h3 class="text-xl font-bold text-gray-700 mb-2">Tidak Ada Hasil</h3>
-                                        <p class="text-gray-500 mb-4">Tidak ada pengguna yang cocok dengan pencarian Anda.</p>
-                                        <a href="{{ route('admin.users') }}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#CC8650] to-[#D4BA98] text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                                        <h3 class="text-lg lg:text-xl font-bold text-gray-700 mb-2">Tidak Ada Hasil</h3>
+                                        <p class="text-sm lg:text-base text-gray-500 mb-4 text-center">Tidak ada pengguna yang cocok dengan pencarian Anda.</p>
+                                        <a href="{{ route('admin.users') }}" class="inline-flex items-center px-4 lg:px-6 py-2.5 lg:py-3 bg-gradient-to-r from-[#CC8650] to-[#D4BA98] text-white rounded-xl font-semibold hover:shadow-lg transition-all text-sm lg:text-base">
                                             <i data-lucide="x" class="w-4 h-4 mr-2"></i>
                                             Hapus Filter
                                         </a>
                                     @else
-                                        <div class="bg-[#F0E7DB] p-6 rounded-full mb-4">
-                                            <i data-lucide="users-2" class="w-16 h-16 text-[#AE8B56]"></i>
+                                        <div class="bg-[#F0E7DB] p-4 lg:p-6 rounded-full mb-4">
+                                            <i data-lucide="users-2" class="w-12 lg:w-16 h-12 lg:h-16 text-[#AE8B56]"></i>
                                         </div>
-                                        <h3 class="text-xl font-bold text-gray-700 mb-2">Belum Ada Pengguna</h3>
-                                        <p class="text-gray-500">Belum ada data pengguna terdaftar.</p>
+                                        <h3 class="text-lg lg:text-xl font-bold text-gray-700 mb-2">Belum Ada Pengguna</h3>
+                                        <p class="text-sm lg:text-base text-gray-500 text-center">Belum ada data pengguna terdaftar.</p>
                                     @endif
                                 </div>
                             </td>
@@ -174,12 +187,12 @@
 
         <!-- Footer Tabel (Pagination) -->
         @if($users->hasPages())
-            <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-8 py-4 border-t border-gray-200">
-                <div class="flex items-center justify-between">
-                    <div class="text-sm text-gray-600">
+            <div class="bg-gradient-to-r from-[#EBE6E6] to-[#F0E7DB] px-4 lg:px-8 py-3 lg:py-4 border-t border-gray-200">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="text-xs lg:text-sm text-gray-600 text-center sm:text-left">
                         Menampilkan <span class="font-bold text-[#CC8650]">{{ $users->firstItem() }}</span> - <span class="font-bold text-[#CC8650]">{{ $users->lastItem() }}</span> dari <span class="font-bold text-[#CC8650]">{{ $users->total() }}</span> pengguna
                     </div>
-                    <div>
+                    <div class="flex justify-center">
                         {{ $users->links() }}
                     </div>
                 </div>
