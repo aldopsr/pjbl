@@ -451,36 +451,8 @@ class AdminController extends Controller
     return redirect()->route('admin.orders')->with('success', 'Status pesanan berhasil diperbarui.');
 }
 
-
-    // ---------------------------------------------------------
-    // CRUD FAQ
-    // ---------------------------------------------------------
-    public function manageFAQ()
-    {
-        $faqs = Faq::all();
-        return view('admin.faq', compact('faqs'));
-    }
-
-    public function storeFaq(Request $request)
-    {
-        Faq::create($request->only(['pertanyaan', 'jawaban']));
-        return redirect()->route('admin.faq')->with('success', 'FAQ berhasil ditambahkan.');
-    }
-
-    public function updateFaq(Request $request, $id)
-    {
-        Faq::findOrFail($id)->update($request->only(['pertanyaan', 'jawaban']));
-        return redirect()->route('admin.faq')->with('success', 'FAQ berhasil diperbarui.');
-    }
-
-    public function destroyFaq($id)
-    {
-        Faq::findOrFail($id)->delete();
-        return redirect()->route('admin.faq')->with('success', 'FAQ berhasil dihapus.');
-    }
-
     // -----------------------------------------------------------------
-    // FUNGSI BARU (3) UNTUK MANAJEMEN KATEGORI
+    // MANAJEMEN KATEGORI
     // -----------------------------------------------------------------
 
     /**

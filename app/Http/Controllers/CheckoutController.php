@@ -347,6 +347,56 @@ class CheckoutController extends Controller
     \Log::error('WA Customer Error: '.$e->getMessage());
 }
 
+// === NOTIFIKASI WA ADMIN ===
+try {
+
+    $adminNumber = env('WA_ADMIN_NUMBER');
+    if ($adminNumber) {
+
+        // ======== DETAIL ALAMAT CUSTOMER ========
+        $alamatText  = "📍 *Alamat Pengiriman*\n";
+        $alamatText .= "{$order->nama_penerima}\n";
+        $alamatText .= "📱 {$order->no_hp}\n";
+        $alamatText .= "{$order->alamat_pengiriman}\n\n";
+
+        // ======== DETAIL PRODUK YANG DIPESAN ========
+        $produkText = "🛍 *Rincian Produk*\n";
+        foreach ($order->orderItems as $item) {
+            $produkText .= "- {$item->product->nama}\n";
+            $produkText .= "  Qty: {$item->jumlah}x\n";
+            $produkText .= "  Harga: Rp".number_format($item->harga_satuan,0,',','.')."\n";
+
+            if ($item->deskripsi_varian) {
+                $produkText .= "  {$item->deskripsi_varian}\n";
+            }
+
+            $produkText .= "  Subtotal: Rp".number_format($item->subtotal,0,',','.')."\n\n";
+        }
+
+        // ======== PESAN UTAMA ADMIN ========
+        $pesanAdmin =  
+            "📢 *Pesanan Baru Masuk!*\n"
+            ."🧾 Nomor Order: *#{$order->id}*\n"
+            ."👤 Pelanggan: {$order->nama_penerima}\n"
+            ."💰 Total Bayar: Rp " . number_format($order->total_harga, 0, ',', '.') . "\n"
+            ."📅 ". now()->format('d M Y H:i') . "\n\n"
+            .$alamatText
+            .$produkText
+            ."Silakan cek dashboard admin untuk detail lebih lanjut.";
+
+        // Kirim WA ke admin
+        $buktiUrl = $order->bukti_pembayaran
+            ? asset('storage/' . $order->bukti_pembayaran)
+            : null;
+
+        $whatsapp->sendToAdmin($pesanAdmin, $buktiUrl);
+    }
+
+} catch (\Exception $e) {
+    \Log::error("WA Admin Error: ".$e->getMessage());
+}
+
+
 
             return response()->json([
                 'message'  => '✅ Pesanan berhasil dibuat!',
