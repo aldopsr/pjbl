@@ -98,28 +98,6 @@
             <i data-lucide="package" class="w-4 h-4 mr-1.5 text-[#8B6F47]"></i>
             <span>Stok: <span class="font-semibold text-[#8B6F47]"><?php echo e($product->stok ?? 0); ?></span></span>
         </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-2">
-            <!-- Buy Now Button -->
-            <form action="<?php echo e(route('cart.buyNow', $product->id)); ?>" method="POST" class="flex-1">
-                <?php echo csrf_field(); ?>
-                <button type="submit" 
-                        class="w-full bg-gradient-to-r from-[#8B6F47] to-[#6d5636] text-white px-4 py-3 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all font-bold text-sm flex items-center justify-center space-x-2">
-                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                    <span>Beli Sekarang</span>
-                </button>
-            </form>
-
-            <!-- Add to Cart Button -->
-            <form action="<?php echo e(route('cart.add', $product->id)); ?>" method="POST">
-                <?php echo csrf_field(); ?>
-                <button type="submit" 
-                        class="p-3 rounded-xl border-2 border-[#8B6F47] text-[#8B6F47] hover:bg-[#8B6F47] hover:text-white transition-all hover:shadow-md">
-                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                </button>
-            </form>
-        </div>
     </div>
 </div>
 
