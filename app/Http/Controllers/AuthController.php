@@ -51,7 +51,6 @@ class AuthController extends Controller
             'nama' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:admin,reseller,pelanggan',
             'no_hp' => 'required|string|max:15',
         ]);
 
@@ -66,7 +65,7 @@ class AuthController extends Controller
             'nama' => $request->nama,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => 'pelanggan',
             'no_hp' => $request->no_hp,
             'email_verified_at' => null,
             'remember_token' => $token_verifikasi,
