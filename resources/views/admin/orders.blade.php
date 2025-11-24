@@ -209,13 +209,6 @@
                                         <i data-lucide="eye" class="w-3 h-3 mr-1"></i>
                                         Detail
                                     </a>
-                                    @if($order->status == 'menunggu_verifikasi')
-                                        <button onclick="updateStatus({{ $order->id }}, 'diproses')" 
-                                                class="inline-flex items-center px-3 py-2 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700 transition-all">
-                                            <i data-lucide="check" class="w-3 h-3 mr-1"></i>
-                                            Verifikasi
-                                        </button>
-                                    @endif
                                 </div>
                             </td>
                         </tr>

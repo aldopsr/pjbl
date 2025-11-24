@@ -37,7 +37,6 @@
                 <div class="bg-[#F0E7DB] px-8 py-4 border-b border-[#D4BA98]">
                     <div class="grid grid-cols-12 gap-4 text-sm font-semibold text-gray-700">
                         <div class="col-span-5 flex items-center space-x-4">
-                            <input type="checkbox" id="selectAll" class="w-4 h-4 text-[#CC8650] rounded focus:ring-[#CC8650]">
                             <span>Produk</span>
                         </div>
                         <div class="col-span-2 text-center">Harga</div>
