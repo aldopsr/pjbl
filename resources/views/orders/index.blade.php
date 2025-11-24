@@ -50,7 +50,7 @@
                                             <i data-lucide="file-text" class="w-5 h-5 text-[#CC8650]"></i>
                                         </div>
                                         <h2 class="text-xl font-bold text-[#3c2f2f]">
-                                            Pesanan #{{ $order->id }}
+                                            Pesanan {{ $order->id }}
                                         </h2>
                                     </div>
                                     <div class="flex items-center space-x-4 text-sm text-gray-600">

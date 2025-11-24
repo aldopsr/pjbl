@@ -48,7 +48,7 @@
                                             <i data-lucide="file-text" class="w-5 h-5 text-[#CC8650]"></i>
                                         </div>
                                         <h2 class="text-xl font-bold text-[#3c2f2f]">
-                                            Pesanan #<?php echo e($order->id); ?>
+                                            Pesanan <?php echo e($order->id); ?>
 
                                         </h2>
                                     </div>
