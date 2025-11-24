@@ -183,15 +183,40 @@
                                                 
                                                 <?php
                                                     $detailInfo = [];
-                                                    if ($item->variantSize) {
-                                                        if ($item->variantSize->productVariant && $item->variantSize->productVariant->warna) {
-                                                            $detailInfo[] = "Warna: " . $item->variantSize->productVariant->warna;
-                                                        }
-                                                        if ($item->variantSize->size && $item->variantSize->size->name) {
-                                                            $detailInfo[] = "Size: " . $item->variantSize->size->name;
+
+                                                    // Asumsi: $item adalah objek OrderItem yang memiliki kolom variant_size_id
+                                                    if ($item->variant_size_id) {
+                                                        
+                                                        // Memanggil helper statis untuk mendapatkan baris stok yang benar (VariantSize atau DefaultProductSize)
+                                                        // Catatan: Anda harus mengimpor CartController di View jika menggunakan helper ini.
+                                                        $stokRow = App\Http\Controllers\CartController::findStokRow($item->variant_size_id);
+                                                        
+                                                        if ($stokRow) {
+                                                            // 1. KASUS: PRODUK VARIAN PENUH (Ada Warna dan Ukuran)
+                                                            if ($stokRow instanceof App\Models\VariantSize) {
+                                                                // Pastikan relasi bersarang dimuat (Warna dan Nama Ukuran)
+                                                                $warna = $stokRow->productVariant->warna ?? 'N/A';
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                
+                                                                // Tambahkan Keduanya
+                                                                $detailInfo[] = "Warna: " . $warna;
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                                
+                                                            } 
+                                                            // 2. KASUS: PRODUK NON-VARIAN (Hanya Ukuran)
+                                                            elseif ($stokRow instanceof App\Models\DefaultProductSize) {
+                                                                // Hanya memuat Ukuran
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                            }
                                                         }
                                                     }
+                                                    
+                                                    // Output final string
+                                                    $detailString = implode(' | ', $detailInfo);
                                                 ?>
+
+                                                
                                                 <?php if(count($detailInfo) > 0): ?>
                                                     <p class="text-xs text-gray-500 mb-1">
                                                         <?php echo e(implode(' | ', $detailInfo)); ?>
