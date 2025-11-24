@@ -249,59 +249,105 @@ class AdminController extends Controller
     }
 
     public function updateProduct(Request $request, $id)
-    {
-        $product = Product::findOrFail($id);
+{
+    $product = Product::findOrFail($id);
 
-        // VALIDASI DASAR
-        $request->validate([
-            'nama'           => 'required|string',
-            'deskripsi'      => 'required|string',
-            'harga_normal'   => 'required|numeric',
-            'harga_reseller' => 'required|numeric',
-            'category_id'    => 'required|exists:categories,id',
-        ]);
+    // 1. VALIDASI
+    $request->validate([
+        'nama'           => 'required|string',
+        'deskripsi'      => 'required|string',
+        'harga_normal'   => 'required|numeric',
+        'harga_reseller' => 'required|numeric',
+        'category_id'    => 'required|exists:categories,id',
+        // Gambar boleh kosong saat update (nullable), tapi jika ada harus image
+        'gambar'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', 
+        'gallery.*'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+    ]);
 
-        // UPDATE DATA PRODUK UTAMA
-        $product->update([
-            'nama'           => $request->nama,
-            'deskripsi'      => $request->deskripsi,
-            'harga_normal'   => $request->harga_normal,
-            'harga_reseller' => $request->harga_reseller,
-            'category_id'    => $request->category_id,
-        ]);
+    // 2. UPDATE DATA TEKS UTAMA
+    $product->update([
+        'nama'           => $request->nama,
+        'deskripsi'      => $request->deskripsi,
+        'harga_normal'   => $request->harga_normal,
+        'harga_reseller' => $request->harga_reseller,
+        'category_id'    => $request->category_id,
+    ]);
 
-        /* ============================================================
-          1. MODE VARIAN (warna + size)
-        ============================================================ */
-        $useVariants = $request->use_variants == 1;
+    // ============================================================
+    // 3. LOGIKA UPDATE GAMBAR UTAMA
+    // ============================================================
+    if ($request->hasFile('gambar')) {
+        // A. Hapus gambar lama dari storage jika ada
+        if ($product->gambar && Storage::disk('public')->exists($product->gambar)) {
+            Storage::disk('public')->delete($product->gambar);
+        }
 
-        if ($useVariants) {
+        // B. Upload gambar baru
+        $path = $request->file('gambar')->store('products', 'public');
+        
+        // C. Update database
+        $product->update(['gambar' => $path]);
+    }
 
-            // HAPUS default sizes (karena pake varian)
-            DefaultProductSize::where('product_id', $product->id)->delete();
+    // ============================================================
+    // 4. LOGIKA UPDATE GALERI (Product Images)
+    // ============================================================
+    
+    // A. Tambah Foto Galeri Baru (Jika user upload foto tambahan)
+    if ($request->hasFile('gallery')) {
+        foreach ($request->file('gallery') as $file) {
+            $path = $file->store('products/gallery', 'public');
+            ProductImage::create([
+                'product_id' => $product->id,
+                'path'       => $path,
+            ]);
+        }
+    }
 
-            // Ambil VARIANTS JSON
-            $variants = json_decode($request->variants, true);
+    // B. Hapus Foto Galeri Tertentu (Opsional)
+    // Jika di view kamu ada checkbox dengan name="delete_images[]" berisi ID foto yg mau dihapus
+    if ($request->has('delete_images')) {
+        foreach ($request->input('delete_images') as $imageId) {
+            $image = ProductImage::find($imageId);
+            if ($image) {
+                // Hapus file fisik
+                if (Storage::disk('public')->exists($image->path)) {
+                    Storage::disk('public')->delete($image->path);
+                }
+                // Hapus record database
+                $image->delete();
+            }
+        }
+    }
 
-            // Hapus varian lama + ukuran lama
-            // Hapus data VariantSize terlebih dahulu (melalui relasi jika diatur, atau manual)
-            VariantSize::whereIn('product_variant_id', $product->variants()->pluck('id'))->delete();
-            ProductVariant::where('product_id', $product->id)->delete();
+    /* ============================================================
+       5. LOGIKA VARIAN
+       ============================================================ */
+    $useVariants = $request->use_variants == 1;
 
-            // Simpan semua varian baru
+    if ($useVariants) {
+        // HAPUS default sizes
+        DefaultProductSize::where('product_id', $product->id)->delete();
+
+        // Ambil VARIANTS JSON
+        $variants = json_decode($request->variants, true);
+
+        // Hapus varian lama secara bersih
+        $oldVariantIds = $product->variants()->pluck('id');
+        VariantSize::whereIn('product_variant_id', $oldVariantIds)->delete();
+        ProductVariant::where('product_id', $product->id)->delete();
+
+        // Simpan varian baru
+        if (!empty($variants)) {
             foreach ($variants as $v) {
-                // Skip jika data varian tidak lengkap atau tidak ada
                 if (empty($v['warna']) || !isset($v['sizes'])) continue;
 
-                // Insert varian warna
                 $variant = ProductVariant::create([
                     'product_id' => $product->id,
                     'warna'      => $v['warna'],
-                    // total stok dihitung dari array_sum
                     'stok'       => collect($v['sizes'])->sum(fn($s) => $s['stok']), 
                 ]);
 
-                // Insert ukuran tiap varian
                 foreach ($v['sizes'] as $s) {
                     if (isset($s['id']) && $s['stok'] > 0) {
                         VariantSize::create([
@@ -313,24 +359,17 @@ class AdminController extends Controller
                 }
             }
         }
+    } else {
+        // MODE NON-VARIAN
+        // Hapus varian
+        $oldVariantIds = $product->variants()->pluck('id');
+        VariantSize::whereIn('product_variant_id', $oldVariantIds)->delete();
+        ProductVariant::where('product_id', $product->id)->delete();
 
-        /* ============================================================
-          2. MODE NON-VARIAN (default size saja)
-        ============================================================ */
-        else {
+        $defaultSizes = json_decode($request->default_sizes, true);
+        DefaultProductSize::where('product_id', $product->id)->delete();
 
-            // HAPUS semua varian warna + ukuran varian
-            VariantSize::whereIn('product_variant_id', $product->variants()->pluck('id'))->delete();
-            ProductVariant::where('product_id', $product->id)->delete();
-
-
-            // Ambil DEFAULT SIZE JSON
-            $defaultSizes = json_decode($request->default_sizes, true);
-
-            // Hapus ukuran lama
-            DefaultProductSize::where('product_id', $product->id)->delete();
-
-            // Simpan ukuran baru
+        if (!empty($defaultSizes)) {
             foreach ($defaultSizes as $s) {
                 if (isset($s['id']) && $s['stok'] > 0) {
                     DefaultProductSize::create([
@@ -341,22 +380,23 @@ class AdminController extends Controller
                 }
             }
         }
-        
-        // RECALCULATE TOTAL STOK (penting!)
-        $totalStokProduk = 0;
-        if ($useVariants) {
-            $totalStokProduk = $product->variants->sum('stok'); // Hitung dari total stok varian
-        } else {
-            $totalStokProduk = $product->defaultSizes->sum('stok'); // Hitung dari total stok default sizes
-        }
-
-        $product->update(['stok' => $totalStokProduk]);
-
-
-        return redirect()
-            ->route('admin.products.edit', $product->id)
-            ->with('success', 'Produk berhasil diperbarui!');
     }
+    
+    // RECALCULATE TOTAL STOK
+    $totalStokProduk = 0;
+    if ($useVariants) {
+        // Refresh relasi variants agar data baru terbaca
+        $totalStokProduk = $product->variants()->sum('stok');
+    } else {
+        $totalStokProduk = $product->defaultSizes()->sum('stok');
+    }
+
+    $product->update(['stok' => $totalStokProduk]);
+
+    return redirect()
+        ->route('admin.products.edit', $product->id)
+        ->with('success', 'Produk berhasil diperbarui!');
+}
 
 
 

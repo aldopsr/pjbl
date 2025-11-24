@@ -311,40 +311,84 @@
                     </div>
 
                     {{-- GALERI FOTO --}}
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-3">
-                            <i data-lucide="images" class="w-4 h-4 inline mr-1 text-[#AE8B56]"></i>
-                            Galeri Foto
-                        </label>
+<div>
+    <label class="block text-sm font-semibold text-gray-700 mb-3">
+        <i data-lucide="images" class="w-4 h-4 inline mr-1 text-[#AE8B56]"></i>
+        Galeri Foto
+    </label>
 
-                        <div class="mb-6">
-                            <div class="flex flex-wrap gap-4 mb-4">
-                                @forelse($product->images as $image)
-                                    <div class="relative group">
-                                        <img src="{{ asset('storage/' . $image->path) }}"
-                                             class="w-24 h-24 object-cover rounded-xl border-2 border-gray-200 shadow-sm group-hover:border-red-300 transition-all"
-                                             alt="Gallery Image">
-                                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-xl transition-all flex items-center justify-center">
-                                            <div class="opacity-0 group-hover:opacity-100 transition-all">
-                                                <input type="checkbox"
-                                                       name="delete_images[]"
-                                                       value="{{ $image->id }}"
-                                                       id="delete_img_{{ $image->id }}"
-                                                       class="hidden">
-                                                <label for="delete_img_{{ $image->id }}"
-                                                       class="bg-red-500 text-white px-3 py-1 rounded-lg text-xs cursor-pointer hover:bg-red-600 transition-all">
-                                                    Hapus
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="text-center w-full py-8 text-gray-500">
-                                        <i data-lucide="images" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
-                                        <p>Belum ada foto galeri.</p>
-                                    </div>
-                                @endforelse
-                            </div>
+    <div class="mb-6">
+        <div class="flex flex-wrap gap-4 mb-4">
+            @forelse($product->images as $image)
+                {{-- Tambahkan ID unik pada wrapper agar bisa diubah warnanya oleh JS --}}
+                <div id="image-wrapper-{{ $image->id }}" class="relative group transition-all duration-300">
+                    
+                    {{-- Gambar --}}
+                    <img src="{{ asset('storage/' . $image->path) }}"
+                         class="w-24 h-24 object-cover rounded-xl border-2 border-gray-200 shadow-sm transition-all"
+                         alt="Gallery Image">
+
+                    {{-- Overlay Tombol Hapus --}}
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-xl transition-all flex items-center justify-center">
+                        <div class="opacity-0 group-hover:opacity-100 transition-all">
+                            
+                            {{-- Checkbox Hapus (Hidden) dengan event onchange --}}
+                            <input type="checkbox"
+                                   name="delete_images[]"
+                                   value="{{ $image->id }}"
+                                   id="delete_img_{{ $image->id }}"
+                                   class="hidden"
+                                   onchange="toggleDeleteStatus({{ $image->id }})">
+                            
+                            {{-- Label Tombol --}}
+                            <label for="delete_img_{{ $image->id }}"
+                                   id="btn-label-{{ $image->id }}"
+                                   class="bg-red-500 text-white px-3 py-1 rounded-lg text-xs cursor-pointer hover:bg-red-600 transition-all shadow-md">
+                                Hapus
+                            </label>
+                        </div>
+                    </div>
+
+                    {{-- Indikator "Akan Dihapus" (Muncul jika checkbox dicentang) --}}
+                    <div id="status-deleted-{{ $image->id }}" class="absolute inset-0 bg-red-500 bg-opacity-50 rounded-xl flex items-center justify-center hidden pointer-events-none">
+                        <span class="text-white font-bold text-xs bg-red-600 px-2 py-1 rounded">Akan Dihapus</span>
+                    </div>
+
+                </div>
+            @empty
+                <div class="text-center w-full py-8 text-gray-500 bg-gray-50 rounded-lg border-dashed border-2 border-gray-300">
+                    <i data-lucide="images" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                    <p class="text-sm">Belum ada foto galeri tambahan.</p>
+                </div>
+            @endforelse
+        </div>
+
+{{-- SCRIPT SEDERHANA UNTUK EFEK VISUAL --}}
+<script>
+    function toggleDeleteStatus(id) {
+        // Ambil elemen berdasarkan ID
+        const checkbox = document.getElementById('delete_img_' + id);
+        const statusOverlay = document.getElementById('status-deleted-' + id);
+        const btnLabel = document.getElementById('btn-label-' + id);
+
+        // Jika dicentang
+        if (checkbox.checked) {
+            // Tampilkan overlay merah "Akan Dihapus"
+            statusOverlay.classList.remove('hidden');
+            // Ubah teks tombol jadi Batal
+            btnLabel.innerText = "Batal";
+            btnLabel.classList.replace('bg-red-500', 'bg-gray-500');
+            btnLabel.classList.replace('hover:bg-red-600', 'hover:bg-gray-600');
+        } else {
+            // Sembunyikan overlay
+            statusOverlay.classList.add('hidden');
+            // Balikkan teks tombol jadi Hapus
+            btnLabel.innerText = "Hapus";
+            btnLabel.classList.replace('bg-gray-500', 'bg-red-500');
+            btnLabel.classList.replace('hover:bg-gray-600', 'hover:bg-red-600');
+        }
+    }
+</script>
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">

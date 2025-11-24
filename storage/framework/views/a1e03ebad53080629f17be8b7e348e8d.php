@@ -15,205 +15,386 @@
     };
 </script>
 
-<div class="container mx-auto px-4 py-8 max-w-4xl">
-    <h1 class="text-3xl font-bold mb-8 text-[#3c2f2f]">Checkout</h1>
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    
+    <div class="mb-8">
+        <div class="flex items-center space-x-4">
+            <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] p-4 rounded-2xl shadow-lg">
+                <i data-lucide="shopping-cart" class="w-8 h-8 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-4xl font-bold text-gray-800">Checkout</h1>
+                <p class="text-gray-600 mt-1">Lengkapi informasi pengiriman dan pembayaran</p>
+            </div>
+        </div>
+    </div>
 
     <?php if($cartItems->isEmpty()): ?>
-        <div class="text-center py-10 bg-white rounded border">
-            <p class="text-gray-500">Keranjang belanja kosong.</p>
-            <a href="<?php echo e(route('katalog')); ?>" class="text-blue-600 hover:underline">Belanja Dulu</a>
+        <div class="bg-white rounded-2xl shadow-md p-8 text-center">
+            <div class="bg-[#F0E7DB] p-6 rounded-full inline-flex mb-4">
+                <i data-lucide="shopping-cart" class="w-16 h-16 text-[#AE8B56]"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-700 mb-2">Keranjang Belanja Kosong</h3>
+            <p class="text-gray-500 mb-4">Silakan tambahkan produk ke keranjang terlebih dahulu</p>
+            <a href="<?php echo e(route('katalog')); ?>" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#CC8650] to-[#D4BA98] text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                <i data-lucide="store" class="w-4 h-4 mr-2"></i>
+                Mulai Belanja
+            </a>
         </div>
     <?php else: ?>
 
     <form id="checkoutForm" enctype="multipart/form-data">
         <?php echo csrf_field(); ?>
-        <div class="flex flex-col gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-            <div class="bg-white rounded-lg border p-6 shadow-sm">
-                <div class="flex justify-between items-start mb-4">
-                    <h3 class="font-bold text-lg text-gray-900">Alamat Pengiriman</h3>
-                    <button type="button" id="toggleAlamatBtn" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                        <?php echo e(Auth::user()->alamat ? 'Ubah Alamat' : 'Isi Alamat Baru'); ?>
-
-                    </button>
-                </div>
+            
+            <div class="lg:col-span-2 space-y-6">
                 
-                <div id="alamatDisplay" class="<?php echo e(Auth::user()->alamat ? '' : 'hidden'); ?> space-y-2">
-                    <p class="font-semibold text-gray-900">
-                        <?php echo e(Auth::user()->nama); ?> (<?php echo e(Auth::user()->no_hp); ?>)
-                    </p>
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        <?php echo e(Auth::user()->alamat ?? 'Belum ada alamat tersimpan.'); ?>
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                                    <i data-lucide="map-pin" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-white">Alamat Pengiriman</h3>
+                            </div>
+                            <button type="button" id="toggleAlamatBtn" class="text-white bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-xl font-semibold text-sm transition-all">
+                                <?php echo e(Auth::user()->alamat ? 'Ubah Alamat' : 'Isi Alamat Baru'); ?>
 
-                    </p>
-                </div>
-
-                <div id="alamatForm" class="<?php echo e(Auth::user()->alamat ? 'hidden' : ''); ?> mt-4 space-y-4 border-t pt-4">
-                    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm p-3 rounded mb-3">
-                        <i class="fas fa-info-circle"></i> Silakan lengkapi/update alamat pengiriman Anda.
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block font-semibold mb-2 text-gray-700 text-sm">Provinsi</label>
-                            <select name="province_id" id="province_id" class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white">
-                                <option value="">-- Pilih Provinsi --</option>
-                                <?php $__currentLoopData = $provinces; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <?php
-                                        $pId = $prov['province_id'] ?? $prov['id'] ?? null;
-                                        $pName = $prov['province'] ?? $prov['name'] ?? '';
-                                        // Pre-select Provinsi User
-                                        $isSelected = (Auth::user()->province_id == $pId) ? 'selected' : '';
-                                    ?>
-                                    <?php if($pId): ?>
-                                        <option value="<?php echo e($pId); ?>" data-name="<?php echo e($pName); ?>" <?php echo e($isSelected); ?>>
-                                            <?php echo e($pName); ?>
-
-                                        </option>
-                                    <?php endif; ?>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </select>
-                            <input type="hidden" name="provinsi_name" id="provinsi_name">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-2 text-gray-700 text-sm">Kota/Kabupaten</label>
-                            <select name="city_id" id="city_id" class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-gray-50" disabled>
-                                <option value="">Pilih Provinsi Dulu</option>
-                            </select>
-                            <input type="hidden" name="kota_name" id="kota_name">
+                            </button>
                         </div>
                     </div>
                     
-                    <div>
-                        <label class="block font-semibold mb-2 text-gray-700 text-sm">Detail Jalan</label>
-                        <textarea name="detail_alamat" id="detail_alamat" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" rows="3" placeholder="Contoh: Jl. Mawar No. 5A, Kec. Cibinong"><?php echo e(Auth::user()->alamat); ?></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-lg border p-6 shadow-sm">
-                <h3 class="font-bold text-lg mb-4 text-gray-900">Produk Dipesan</h3>
-                <div class="space-y-4">
-                    <?php $__currentLoopData = $cartItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <?php if($item->product): ?>
-                            <?php
-                                $price = $isReseller ? $item->product->harga_reseller : $item->product->harga_normal;
-                                $pName = $item->product->nama ?? $item->product->nama_produk ?? 'Produk';
-                                $img = $item->product->gambar ?? null;
-                            ?>
-                            <div class="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
-                                <div class="flex items-center space-x-4">
-                                    <?php if($img): ?>
-                                        <img src="<?php echo e(asset('storage/' . $img)); ?>" class="w-16 h-16 object-cover rounded border" alt="<?php echo e($pName); ?>">
-                                    <?php else: ?>
-                                        <div class="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">No Img</div>
-                                    <?php endif; ?>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-800"><?php echo e($pName); ?></h4>
-                                        
-                                        
-                                        <?php
-                                            $detailInfo = [];
-                                            if ($item->variantSize) {
-                                                if ($item->variantSize->productVariant && $item->variantSize->productVariant->warna) {
-                                                    $detailInfo[] = "Warna: " . $item->variantSize->productVariant->warna;
-                                                }
-                                                if ($item->variantSize->size && $item->variantSize->size->name) {
-                                                    $detailInfo[] = "Size: " . $item->variantSize->size->name;
-                                                }
-                                            }
-                                        ?>
-                                        <?php if(count($detailInfo) > 0): ?>
-                                            <p class="text-xs text-gray-500 mb-1">
-                                                <?php echo e(implode(' | ', $detailInfo)); ?>
-
-                                            </p>
-                                        <?php endif; ?>
-                                        
-
-                                        <p class="text-sm text-gray-500">
-                                            <?php echo e($item->quantity); ?> x Rp <?php echo e(number_format($price, 0, ',', '.')); ?>
-
-                                        </p>
-                                    </div>
+                    <div class="p-6">
+                        <div id="alamatDisplay" class="<?php echo e(Auth::user()->alamat ? '' : 'hidden'); ?> space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-[#CC8650] bg-opacity-10 p-2 rounded-lg">
+                                    <i data-lucide="user" class="w-4 h-4 text-[#CC8650]"></i>
                                 </div>
-                                <div class="font-semibold text-gray-900">
-                                    Rp <?php echo e(number_format($price * $item->quantity, 0, ',', '.')); ?>
+                                <p class="font-semibold text-gray-900">
+                                    <?php echo e(Auth::user()->nama); ?> (<?php echo e(Auth::user()->no_hp); ?>)
+                                </p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-[#AE8B56] bg-opacity-10 p-2 rounded-lg mt-1">
+                                    <i data-lucide="home" class="w-4 h-4 text-[#AE8B56]"></i>
+                                </div>
+                                <p class="text-gray-600 leading-relaxed">
+                                    <?php echo e(Auth::user()->alamat ?? 'Belum ada alamat tersimpan.'); ?>
 
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="alamatForm" class="<?php echo e(Auth::user()->alamat ? 'hidden' : ''); ?> mt-4 space-y-4 border-t pt-4">
+                            <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 text-yellow-800 text-sm p-4 rounded-xl mb-3 flex items-center space-x-3">
+                                <div class="bg-yellow-100 p-2 rounded-lg">
+                                    <i data-lucide="info" class="w-4 h-4 text-yellow-600"></i>
+                                </div>
+                                <span>Silakan lengkapi/update alamat pengiriman Anda.</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Provinsi</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i data-lucide="map" class="w-5 h-5 text-gray-400"></i>
+                                        </div>
+                                        <select name="province_id" id="province_id" class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 bg-white focus:border-[#CC8650] focus:ring focus:ring-[#CC8650] focus:ring-opacity-20 transition-all">
+                                            <option value="">-- Pilih Provinsi --</option>
+                                            <?php $__currentLoopData = $provinces; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                <?php
+                                                    $pId = $prov['province_id'] ?? $prov['id'] ?? null;
+                                                    $pName = $prov['province'] ?? $prov['name'] ?? '';
+                                                    $isSelected = (Auth::user()->province_id == $pId) ? 'selected' : '';
+                                                ?>
+                                                <?php if($pId): ?>
+                                                    <option value="<?php echo e($pId); ?>" data-name="<?php echo e($pName); ?>" <?php echo e($isSelected); ?>>
+                                                        <?php echo e($pName); ?>
+
+                                                    </option>
+                                                <?php endif; ?>
+                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        </select>
+                                    </div>
+                                    <input type="hidden" name="provinsi_name" id="provinsi_name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Kota/Kabupaten</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i data-lucide="building" class="w-5 h-5 text-gray-400"></i>
+                                        </div>
+                                        <select name="city_id" id="city_id" class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 bg-gray-50 focus:border-[#CC8650] focus:ring focus:ring-[#CC8650] focus:ring-opacity-20 transition-all" disabled>
+                                            <option value="">Pilih Provinsi Dulu</option>
+                                        </select>
+                                    </div>
+                                    <input type="hidden" name="kota_name" id="kota_name">
                                 </div>
                             </div>
-                        <?php endif; ?>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                </div>
-                <div class="text-right text-sm text-gray-500 mt-4 border-t pt-2">
-                    Total Berat: <strong><?php echo e(number_format($totalWeight)); ?> gram</strong>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-lg border p-6 shadow-sm">
-                <h3 class="font-bold text-lg mb-4 text-gray-900">Pengiriman</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-semibold mb-2 text-gray-700">Pilih Kurir</label>
-                        <select name="kurir" id="kurir" class="w-full border border-gray-300 rounded px-3 py-2 bg-white" required>
-                            <option value="">-- Pilih Kurir --</option>
-                            <option value="jne">JNE</option>
-                            <option value="pos">POS Indonesia</option>
-                            <option value="tiki">TIKI</option>
-                        </select>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Detail Jalan</label>
+                                <div class="relative">
+                                    <div class="absolute top-3 left-3 pointer-events-none">
+                                        <i data-lucide="navigation" class="w-5 h-5 text-gray-400"></i>
+                                    </div>
+                                    <textarea name="detail_alamat" id="detail_alamat" class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:border-[#CC8650] focus:ring focus:ring-[#CC8650] focus:ring-opacity-20 transition-all" rows="3" placeholder="Contoh: Jl. Mawar No. 5A, Kec. Cibinong"><?php echo e(Auth::user()->alamat); ?></textarea>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block font-semibold mb-2 text-gray-700">Layanan</label>
-                        <select id="layanan_ongkir" class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-50" disabled required>
-                            <option value="">-- Pilih Kurir Dulu --</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-lg border p-6 shadow-sm">
-                <h3 class="font-bold text-lg mb-4 text-gray-900">Pembayaran</h3>
-                <div class="mb-4 p-4 bg-gray-50 rounded border">
-                    <p class="text-gray-700 text-sm mb-1"><span class="font-bold">BCA:</span> 872947210 (Dishine)</p>
-                    <p class="text-gray-700 text-sm"><span class="font-bold">Mandiri:</span> 692723813 (Dishine)</p>
-                </div>
-                <div>
-                    <label class="block font-semibold mb-2 text-gray-700">Upload Bukti Transfer</label>
-                    <input type="file" name="bukti_transfer" id="bukti_transfer" class="w-full text-sm border rounded p-2" accept="image/*" required>
-                    <div id="preview-container" class="mt-3 hidden">
-                        <img id="preview-image" class="h-32 object-contain border rounded">
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-lg border p-6 shadow-sm">
-                <h3 class="font-bold text-lg mb-4 text-gray-900">Ringkasan</h3>
-                <div class="space-y-2 text-sm mb-4">
-                    <div class="flex justify-between">
-                        <span>Subtotal Produk</span>
-                        <span class="font-medium">Rp <?php echo e(number_format($total, 0, ',', '.')); ?></span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Ongkos Kirim</span>
-                        <span id="ongkir_display" class="font-medium text-blue-600">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Biaya Admin</span>
-                        <span>Rp <?php echo e(number_format($adminFee, 0, ',', '.')); ?></span>
-                    </div>
-                </div>
-                <div class="flex justify-between items-center border-t pt-4 mb-6">
-                    <span class="font-bold text-lg">Total Bayar</span>
-                    <span id="total_display" class="font-bold text-xl">Rp <?php echo e(number_format($total + $adminFee, 0, ',', '.')); ?></span>
                 </div>
 
-                <input type="hidden" id="ongkir_value" name="ongkir_value" value="0">
-                <input type="hidden" id="layanan_name" name="layanan_selected_name" value="">
-                <input type="hidden" id="destination_id" name="destination" value="<?php echo e(Auth::user()->city_id ?? ''); ?>">
                 
-                <button type="submit" id="submitBtn" class="w-full bg-[#AE8B56] hover:bg-[#8f7246] text-white font-bold py-3 px-4 rounded">
-                    Buat Pesanan
-                </button>
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                                <i data-lucide="package" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Produk Dipesan</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <?php $__currentLoopData = $cartItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <?php if($item->product): ?>
+                                    <?php
+                                        $price = $isReseller ? $item->product->harga_reseller : $item->product->harga_normal;
+                                        $pName = $item->product->nama ?? $item->product->nama_produk ?? 'Produk';
+                                        $img = $item->product->gambar ?? null;
+                                    ?>
+                                    <div class="flex items-center justify-between border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                                        <div class="flex items-center space-x-4">
+                                            <?php if($img): ?>
+                                                <img src="<?php echo e(asset('storage/' . $img)); ?>" class="w-16 h-16 object-cover rounded-xl border-2 border-[#D4BA98]" alt="<?php echo e($pName); ?>">
+                                            <?php else: ?>
+                                                <div class="w-16 h-16 bg-gray-200 rounded-xl flex items-center justify-center">
+                                                    <i data-lucide="image-off" class="w-6 h-6 text-gray-400"></i>
+                                                </div>
+                                            <?php endif; ?>
+                                            <div>
+                                                <h4 class="font-semibold text-gray-800"><?php echo e($pName); ?></h4>
+                                                
+                                                
+                                                <?php
+                                                    $detailInfo = [];
+
+                                                    // Asumsi: $item adalah objek OrderItem yang memiliki kolom variant_size_id
+                                                    if ($item->variant_size_id) {
+                                                        
+                                                        // Memanggil helper statis untuk mendapatkan baris stok yang benar (VariantSize atau DefaultProductSize)
+                                                        // Catatan: Anda harus mengimpor CartController di View jika menggunakan helper ini.
+                                                        $stokRow = App\Http\Controllers\CartController::findStokRow($item->variant_size_id);
+                                                        
+                                                        if ($stokRow) {
+                                                            // 1. KASUS: PRODUK VARIAN PENUH (Ada Warna dan Ukuran)
+                                                            if ($stokRow instanceof App\Models\VariantSize) {
+                                                                // Pastikan relasi bersarang dimuat (Warna dan Nama Ukuran)
+                                                                $warna = $stokRow->productVariant->warna ?? 'N/A';
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                
+                                                                // Tambahkan Keduanya
+                                                                $detailInfo[] = "Warna: " . $warna;
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                                
+                                                            } 
+                                                            // 2. KASUS: PRODUK NON-VARIAN (Hanya Ukuran)
+                                                            elseif ($stokRow instanceof App\Models\DefaultProductSize) {
+                                                                // Hanya memuat Ukuran
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                            }
+                                                        }
+                                                    }
+                                                    
+                                                    // Output final string
+                                                    $detailString = implode(' | ', $detailInfo);
+                                                ?>
+
+                                                
+                                                <?php if(count($detailInfo) > 0): ?>
+                                                    <p class="text-xs text-gray-500 mb-1">
+                                                        <?php echo e(implode(' | ', $detailInfo)); ?>
+
+                                                    </p>
+                                                <?php endif; ?>
+
+                                                <p class="text-sm text-gray-500">
+                                                    <?php echo e($item->quantity); ?> x Rp <?php echo e(number_format($price, 0, ',', '.')); ?>
+
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="font-semibold text-gray-900 text-lg">
+                                            Rp <?php echo e(number_format($price * $item->quantity, 0, ',', '.')); ?>
+
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                        <div class="text-right text-sm text-gray-500 mt-4 border-t border-gray-100 pt-4">
+                            <div class="flex items-center justify-end space-x-2">
+                                <i data-lucide="weight" class="w-4 h-4 text-[#AE8B56]"></i>
+                                <span>Total Berat: <strong><?php echo e(number_format($totalWeight)); ?> gram</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                                <i data-lucide="truck" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Pengiriman</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Kurir</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i data-lucide="package" class="w-5 h-5 text-gray-400"></i>
+                                    </div>
+                                    <select name="kurir" id="kurir" class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 bg-white focus:border-[#CC8650] focus:ring focus:ring-[#CC8650] focus:ring-opacity-20 transition-all" required>
+                                        <option value="">-- Pilih Kurir --</option>
+                                        <option value="jne">JNE</option>
+                                        <option value="pos">POS Indonesia</option>
+                                        <option value="tiki">TIKI</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Layanan</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i data-lucide="settings" class="w-5 h-5 text-gray-400"></i>
+                                    </div>
+                                    <select id="layanan_ongkir" class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3 bg-gray-50 focus:border-[#CC8650] focus:ring focus:ring-[#CC8650] focus:ring-opacity-20 transition-all" disabled required>
+                                        <option value="">-- Pilih Kurir Dulu --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                                <i data-lucide="credit-card" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Pembayaran</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gradient-to-br from-[#F0E7DB] to-[#EBE6E6] p-4 rounded-xl border border-[#D4BA98]">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <div class="bg-[#CC8650] bg-opacity-10 p-2 rounded-lg">
+                                        <i data-lucide="landmark" class="w-4 h-4 text-[#CC8650]"></i>
+                                    </div>
+                                    <span class="font-bold text-gray-800">BCA</span>
+                                </div>
+                                <p class="text-lg font-semibold text-gray-700">872947210</p>
+                                <p class="text-sm text-gray-500">a.n. Dishine</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-[#F0E7DB] to-[#EBE6E6] p-4 rounded-xl border border-[#D4BA98]">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <div class="bg-[#AE8B56] bg-opacity-10 p-2 rounded-lg">
+                                        <i data-lucide="landmark" class="w-4 h-4 text-[#AE8B56]"></i>
+                                    </div>
+                                    <span class="font-bold text-gray-800">Mandiri</span>
+                                </div>
+                                <p class="text-lg font-semibold text-gray-700">692723813</p>
+                                <p class="text-sm text-gray-500">a.n. Dishine</p>
+                            </div>
+                        </div>
+
+                        
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-3">
+                                Upload Bukti Transfer <span class="text-red-500">*</span>
+                            </label>
+                            <div class="border-2 border-dashed border-[#D4BA98] rounded-xl p-6 text-center hover:border-[#CC8650] transition-all bg-[#F0E7DB] bg-opacity-30 cursor-pointer"
+                                onclick="document.getElementById('bukti_transfer').click()">
+                                <input type="file" name="bukti_transfer" id="bukti_transfer" class="hidden" accept="image/*" required>
+                                <i data-lucide="upload" class="w-12 h-12 text-[#AE8B56] mx-auto mb-3"></i>
+                                <p class="text-gray-700 font-semibold">Klik untuk upload bukti transfer</p>
+                                <p class="text-gray-500 text-sm mt-1">Format: JPG, PNG (Maks. 2MB)</p>
+                            </div>
+                            <div id="preview-container" class="text-center mt-4 hidden">
+                                <img id="preview-image" class="rounded-xl border-2 border-[#D4BA98] max-w-xs mx-auto">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="space-y-6">
+                
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r from-[#CC8650] to-[#D4BA98] px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                                <i data-lucide="receipt" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Ringkasan Pembayaran</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Subtotal Produk</span>
+                                <span class="font-semibold text-gray-800">Rp <?php echo e(number_format($total, 0, ',', '.')); ?></span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Ongkos Kirim</span>
+                                <span id="ongkir_display" class="font-semibold text-[#CC8650]">Rp 0</span>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Biaya Admin</span>
+                                <span class="font-semibold text-gray-800">Rp <?php echo e(number_format($adminFee, 0, ',', '.')); ?></span>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200">
+
+                        <div class="flex justify-between items-center text-lg">
+                            <span class="font-bold text-gray-800">Total Bayar</span>
+                            <span id="total_display" class="font-bold text-[#CC8650] text-xl">Rp <?php echo e(number_format($total + $adminFee, 0, ',', '.')); ?></span>
+                        </div>
+
+                        
+                        <input type="hidden" id="ongkir_value" name="ongkir_value" value="0">
+                        <input type="hidden" id="layanan_name" name="layanan_selected_name" value="">
+                        <input type="hidden" id="destination_id" name="destination" value="<?php echo e(Auth::user()->city_id ?? ''); ?>">
+                        
+                        
+                        <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-4 rounded-xl font-bold text-lg hover:shadow-lg transform hover:-translate-y-0.5 transition-all flex items-center justify-center space-x-2 mt-4">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            <span>Buat Pesanan</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </form>
@@ -282,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if(json.success && json.data) {
                 citySelect.innerHTML = '<option value="">Pilih Kota/Kab</option>';
-                citySelect.disabled = false; // <--- INI MEMBUAT TOMBOL KOTA BISA DIPENCET
+                citySelect.disabled = false;
                 citySelect.style.backgroundColor = "#ffffff";
                 
                 json.data.forEach(item => {
@@ -327,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 displayAlamat.classList.add('hidden');
                 this.innerText = "Batal Ubah";
 
-                // 🔥 FITUR PENTING: Auto-load kota jika provinsi sudah terpilih
+                // Auto-load kota jika provinsi sudah terpilih
                 if(provinceSelect.value) {
                     loadCities(provinceSelect.value, userCityId);
                 }
@@ -481,7 +662,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             const btn = document.getElementById('submitBtn');
-            btn.textContent = "Memproses...";
+            btn.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin"></i><span>Memproses...</span>';
             btn.disabled = true;
             
             const formData = new FormData(this);
@@ -504,8 +685,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert("Terjadi kesalahan jaringan.");
                 console.error(err);
             } finally {
-                btn.textContent = "Buat Pesanan";
+                btn.innerHTML = '<i data-lucide="shopping-bag" class="w-5 h-5"></i><span>Buat Pesanan</span>';
                 btn.disabled = false;
+                lucide.createIcons();
             }
         });
     }
@@ -525,6 +707,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // Initialize Lucide icons
+    lucide.createIcons();
 });
 </script>
 <?php $__env->stopSection(); ?>
