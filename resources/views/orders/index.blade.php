@@ -60,7 +60,7 @@
                                         </div>
                                         <div class="flex items-center space-x-1">
                                             <i data-lucide="clock" class="w-4 h-4"></i>
-                                            <span>{{ \Carbon\Carbon::parse($order->tanggal_pesan)->format('H:i') }}</span>
+                                            <span>{{ $order->created_at->timezone('Asia/Jakarta')->format('H:i') }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -126,16 +126,52 @@
                                                 {{ $item->product->nama }}
                                             </h4>
                                             
-                                            {{-- Variant Info --}}
-                                            @if($item->deskripsi_varian)
-                                                <div class="mb-2">
-                                                    <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-[#CC8650] bg-opacity-20 text-[#8B6F47]">
-                                                        <i data-lucide="tag" class="w-3 h-3 mr-1"></i>
-                                                        {{ $item->deskripsi_varian }}
-                                                    </span>
-                                                </div>
-                                            @endif
+                                            {{-- VARIAN (WARNA/SIZE) --}}
+                                                @php
+                                                    $detailInfo = [];
 
+                                                    // Asumsi: $item adalah objek OrderItem yang memiliki kolom variant_size_id
+                                                    if ($item->variant_size_id) {
+                                                        
+                                                        // Memanggil helper statis untuk mendapatkan baris stok yang benar (VariantSize atau DefaultProductSize)
+                                                        // Catatan: Anda harus mengimpor CartController di View jika menggunakan helper ini.
+                                                        $stokRow = App\Http\Controllers\CartController::findStokRow($item->variant_size_id);
+                                                        
+                                                        if ($stokRow) {
+                                                            // 1. KASUS: PRODUK VARIAN PENUH (Ada Warna dan Ukuran)
+                                                            if ($stokRow instanceof App\Models\VariantSize) {
+                                                                // Pastikan relasi bersarang dimuat (Warna dan Nama Ukuran)
+                                                                $warna = $stokRow->productVariant->warna ?? 'N/A';
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                
+                                                                // Tambahkan Keduanya
+                                                                $detailInfo[] = "Warna: " . $warna;
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                                
+                                                            } 
+                                                            // 2. KASUS: PRODUK NON-VARIAN (Hanya Ukuran)
+                                                            elseif ($stokRow instanceof App\Models\DefaultProductSize) {
+                                                                // Hanya memuat Ukuran
+                                                                $ukuran = $stokRow->size->name ?? 'N/A';
+                                                                $detailInfo[] = "Ukuran: " . $ukuran;
+                                                            }
+                                                        }
+                                                    }
+                                                    
+                                                    // Output final string
+                                                    $detailString = implode(' | ', $detailInfo);
+                                                @endphp
+
+                                                {{-- TAMPILAN AKHIR --}}
+                                                @if(count($detailInfo) > 0)
+                                                    <div class="mb-2">
+                                                        <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-[#CC8650] bg-opacity-20 text-[#8B6F47]">
+                                                            <i data-lucide="tag" class="w-3 h-3 mr-1"></i>
+                                                            {{ implode(' | ', $detailInfo) }}
+                                                        </span>
+                                                    </div>
+                                                @endif
+                                            
                                             <div class="flex items-center space-x-4 text-sm text-gray-600">
                                                 <div class="flex items-center space-x-1">
                                                     <span class="font-semibold">{{ $item->jumlah }}x</span>

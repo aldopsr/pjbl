@@ -59,6 +59,17 @@
                     style="border-color: #CC8550; color: #AE8B56;" required>
             </div>
 
+            <div class="mb-4">
+                <label for="role" class="block text-sm font-medium mb-2" style="color: #AE8B56;">Role:</label>
+                <select name="role" id="role"
+                    class="w-full p-2 border rounded focus:ring-0 focus:border-opacity-100"
+                    style="border-color: #CC8550; color: #AE8B56;" required>
+                    <option value="pelanggan">Pelanggan</option>
+                    <option value="reseller">Reseller</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
             {{-- BAGIAN ALAMAT TELAH DIHAPUS --}}
 
             <div class="mb-4">
